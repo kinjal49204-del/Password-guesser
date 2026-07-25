@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guess the PIN Game</title>
+    <link rel="stylesheet" href="project1.css">
+</head>
+<body>
+
+<div class="game-container">
+    <h1>🔐 Guess the 4-Digit PIN</h1>
+
+    <p>You have <span id="attempts">10</span> attempts.</p>
+
+    <input
+        type="number"
+        id="guess"
+        placeholder="Enter 4-digit PIN"
+        min="1000"
+        max="9999"
+    >
+
+    <button onclick="checkGuess()">Guess</button>
+
+    <p id="message"></p>
+
+    <button id="restart" onclick="restartGame()">Play Again</button>
+</div>
+
+<script src="project1.js"></script>
+
+</body>
+</html>
