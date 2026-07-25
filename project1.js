@@ -1,64 +1,122 @@
-let secretPin;
-let attempts;
+let secretPin = "";
+let attempts = 10;
 
-function startGame() {
-    secretPin = Math.floor(Math.random() * 9000) + 1000;
+function generatePin(){
+
+    secretPin = "";
+
+    while(secretPin.length < 4){
+        secretPin += Math.floor(Math.random()*10);
+    }
+
+    console.log(secretPin); // Remove later
+
     attempts = 10;
 
-    document.getElementById("attempts").textContent = attempts;
-    document.getElementById("message").textContent = "";
+    document.getElementById("attempts").innerText = attempts;
+    document.getElementById("message").innerHTML = "";
+    document.getElementById("history").innerHTML = "";
     document.getElementById("guess").value = "";
     document.getElementById("guess").disabled = false;
     document.querySelector("button").disabled = false;
     document.getElementById("restart").style.display = "none";
-
-    console.log("Secret PIN:", secretPin); // Remove this line for a real game
 }
 
-function checkGuess() {
+function checkGuess(){
 
-    const guess = Number(document.getElementById("guess").value);
+    const guess = document.getElementById("guess").value;
 
-    if (guess < 1000 || guess > 9999 || isNaN(guess)) {
-        alert("Please enter a valid 4-digit PIN.");
+    if(guess.length != 4 || isNaN(guess)){
+        alert("Enter a valid 4-digit PIN");
         return;
     }
 
     attempts--;
-    document.getElementById("attempts").textContent = attempts;
 
-    if (guess === secretPin) {
+    document.getElementById("attempts").innerText = attempts;
+
+    if(guess === secretPin){
+
         document.getElementById("message").innerHTML =
-            "🎉 Correct! You guessed the PIN!";
+        "🎉 Congratulations! You cracked the PIN!";
+
+        endGame();
+        return;
+    }
+
+    let correctPosition = 0;
+    let correctDigit = 0;
+
+    let pinUsed = [false,false,false,false];
+    let guessUsed = [false,false,false,false];
+
+    // Correct position
+    for(let i=0;i<4;i++){
+
+        if(guess[i]===secretPin[i]){
+            correctPosition++;
+            pinUsed[i]=true;
+            guessUsed[i]=true;
+        }
+
+    }
+
+    // Correct digit wrong position
+    for(let i=0;i<4;i++){
+
+        if(guessUsed[i]) continue;
+
+        for(let j=0;j<4;j++){
+
+            if(pinUsed[j]) continue;
+
+            if(guess[i]===secretPin[j]){
+                correctDigit++;
+                pinUsed[j]=true;
+                break;
+            }
+
+        }
+
+    }
+
+    const history=document.getElementById("history");
+
+    history.innerHTML += `
+    <div class="history-item">
+    Guess <b>${guess}</b><br>
+    🟢 Correct Position: <b>${correctPosition}</b><br>
+    🟡 Correct Digit: <b>${correctDigit}</b>
+    </div>
+    `;
+
+    if(attempts===0){
+
+        document.getElementById("message").innerHTML=
+        `❌ Game Over!<br>The PIN was <b>${secretPin}</b>`;
+
         endGame();
     }
-    else if (guess < secretPin) {
-        document.getElementById("message").innerHTML =
-            "📉 Too Low!";
-    }
-    else {
-        document.getElementById("message").innerHTML =
-            "📈 Too High!";
-    }
 
-    if (attempts === 0 && guess !== secretPin) {
-        document.getElementById("message").innerHTML =
-            `❌ Game Over!<br>The PIN was <b>${secretPin}</b>`;
-        endGame();
-    }
-
-    document.getElementById("guess").value = "";
+    document.getElementById("guess").value="";
 }
 
-function endGame() {
-    document.getElementById("guess").disabled = true;
-    document.querySelector("button").disabled = true;
-    document.getElementById("restart").style.display = "block";
+function endGame(){
+
+    document.getElementById("guess").disabled=true;
+
+    document.querySelector("button").disabled=true;
+
+    document.getElementById("restart").style.display="block";
+
 }
 
-function restartGame() {
-    document.querySelector("button").disabled = false;
-    startGame();
+function restartGame(){
+
+    document.querySelector("button").disabled=false;
+
+    generatePin();
+
 }
 
-startGame();
+generatePin();
